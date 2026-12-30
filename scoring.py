@@ -32,7 +32,10 @@ def domain_of(value: str) -> str:
     if "@" in value and "/" not in value:
         host = value.rsplit("@", 1)[1]
     else:
-        host = urlparse(value if "://" in value else "//" + value).hostname or ""
+        try:
+            host = urlparse(value if "://" in value else "//" + value).hostname or ""
+        except ValueError:  # malformed link in the pasted text
+            host = ""
     parts = host.lower().strip(".").split(".")
     size = 3 if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in {"co", "com", "org", "net", "ac"} else 2
     return ".".join(parts[-size:])

@@ -46,3 +46,8 @@ def test_failed_services_do_not_crash(monkeypatch):
 def test_page_is_served():
     response = TestClient(main.app).get("/")
     assert response.status_code == 200 and "Check offer" in response.text
+
+
+def test_bad_input():
+    assert scoring.domain_of("http://[abc") == ""
+    assert TestClient(main.app).post("/api/check", json={"text": " " * 40}).status_code == 422

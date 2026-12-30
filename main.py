@@ -6,7 +6,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import produck
@@ -17,6 +17,7 @@ app = FastAPI(title="OfferCheck")
 
 
 class Offer(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     text: str = Field(min_length=30, max_length=5000)
 
 
@@ -32,7 +33,7 @@ def signal(title, detail, url=None):
 async def search(client, query):
     body = await produck.call(client, "exa:post:/search", body={
         "query": query, "numResults": 5, "contents": {"highlights": True}})
-    return [r for r in body.get("results") or [] if r.get("url")]
+    return [r for r in body.get("results") or [] if isinstance(r, dict) and r.get("url")]
 
 
 async def website(client, company):

@@ -42,3 +42,6 @@ Report both JSON results. Do not start phase 3 without approval.
 ## Phase 3 (page)
 static/index.html added. 5 tests pass; page checked at phone width with fake services.
 Next: run both samples live in the browser (uvicorn main:app), report results. Then phase 4.
+
+## Phase 4
+UI redesign, input error fixes, README.md, WRITEUP.md. Next: live retest, push to public GitHub, record demo.

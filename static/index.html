@@ -4,49 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OfferCheck</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap">
 <style>
-:root{--bg:#e9eef3;--paper:#fff;--ink:#16283d;--soft:#53657a;--line:#c5d0dc;--c:#53657a}
+:root{--bg:#f6f7f7;--paper:#fff;--ink:#17201d;--soft:#5d6965;--line:#dde2e0;--c:#5d6965}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
-main{max-width:40rem;margin:auto;padding:2rem 1rem 3rem}
-h1{font-size:2.6rem;line-height:1.1;margin:0 0 .25rem}
-h2{font-size:1.15rem;margin:2rem 0 .5rem}
-p{margin:.35rem 0}
-label{display:block;margin:1.5rem 0 .4rem;font-weight:700}
-textarea{width:100%;min-height:12rem;padding:1rem;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:4px;resize:vertical}
-button{font:inherit;padding:.6rem 1rem;border:1px solid var(--ink);border-radius:4px;background:none;color:var(--ink);cursor:pointer}
-button#go{background:var(--ink);color:#fff;font-weight:700;width:100%;margin-top:.75rem}
-button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
-.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
-.stamp{display:inline-block;margin:1.5rem 0 1rem;padding:.3rem 1rem;border:4px double var(--c);border-radius:6px;color:var(--c);font-size:1.7rem;font-weight:700;transform:rotate(-2deg)}
-[data-risk=Low]{--c:#1d7a46}[data-risk=Medium]{--c:#945b00}[data-risk=High]{--c:#b3261e}
-ul{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:4px}
-li{padding:.8rem 1rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-#signals li{border-left:4px solid var(--c)}
-a{color:#1b5cb8}
-small{color:var(--soft);font-size:.9rem}
-.note{margin-top:2rem;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+main{max-width:64rem;margin:auto;padding:3rem 1.25rem}
+h1{font-size:1.15rem;margin:0 0 2.5rem}
+h2{font-size:1rem;margin:2rem 0 .25rem}
+p{margin:.25rem 0}
+.intro{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;letter-spacing:-.02em;max-width:22ch;margin-bottom:2rem}
+.grid{display:grid;gap:2.5rem;align-items:start}
+.grid>*{min-width:0}
+@media(min-width:52rem){.grid{grid-template-columns:1fr 1fr}}
+label{display:block;margin-bottom:.4rem;color:var(--soft)}
+.box{position:relative;overflow:hidden;border-radius:6px}
+textarea{display:block;width:100%;min-height:15rem;padding:1rem;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;resize:vertical;transition:border-color .2s}
+textarea:focus{border-color:var(--ink)}
+.busy .box::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--ink);animation:scan 1.8s ease-in-out infinite alternate}
+@keyframes scan{to{top:calc(100% - 2px)}}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:2px solid #2563a8;outline-offset:3px}
+.row{display:flex;gap:1.25rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.row button{background:none;border:0;padding:0;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.row button:hover{color:var(--ink)}
+#go{width:100%;padding:.8rem;background:var(--ink);color:#fff;border:0;border-radius:6px;font-weight:700;transition:transform .15s}
+#go:active{transform:scale(.99)}
+#empty{color:var(--soft);border-top:1px solid var(--line);padding-top:1rem}
+#result{border-top:3px solid var(--c);padding-top:1rem}
+#result:not([hidden]),li{animation:in .4s ease both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+[data-risk=Low]{--c:#247a4b}[data-risk=Medium]{--c:#97610a}[data-risk=High]{--c:#b42f24}
+#risk{font-size:2.4rem;font-weight:700;color:var(--c);letter-spacing:-.02em}
+.meter{position:relative;height:6px;background:var(--line);margin:.75rem 0 .25rem}
+#fill{height:100%;width:0;background:var(--c);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.meter i{position:absolute;top:-3px;width:2px;height:12px;background:var(--bg)}
+small{display:block;color:var(--soft);margin-bottom:1rem}
+ul{list-style:none;margin:0;padding:0}
+li{padding:.8rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+li p{color:var(--soft)}
+a{color:#2563a8;text-underline-offset:3px}
+.note{margin-top:3rem;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>OfferCheck</h1>
-<p>Paste a job or internship message to see its warning signs before you reply or pay.</p>
-<label for="text">The message you received</label>
-<textarea id="text" maxlength="5000" placeholder="Paste the whole message, including any email addresses and links"></textarea>
+<p class="intro">Check a job offer before you reply or pay.</p>
+<div class="grid">
+<div id="form">
+<label for="text">Paste the message you received</label>
+<div class="box"><textarea id="text" maxlength="5000" placeholder="Include any email addresses and links"></textarea></div>
 <div class="row"><button type="button" id="scam">Try a suspicious sample</button><button type="button" id="ok">Try an ordinary sample</button></div>
 <button type="button" id="go">Check offer</button>
 <p id="status" role="status"></p>
+</div>
+<div>
+<p id="empty">Your result appears here, with each warning sign and the checks behind it.</p>
 <section id="result" hidden aria-live="polite">
-<div class="stamp" id="risk"></div>
+<div id="risk"></div>
+<div class="meter" aria-hidden="true"><div id="fill"></div><i style="left:20%"></i><i style="left:50%"></i></div>
+<small id="score"></small>
 <p id="summary"></p>
 <h2>Warning signs</h2>
 <ul id="signals"></ul>
 <h2>Checks</h2>
 <ul id="checks"></ul>
 </section>
+</div>
+</div>
 <p class="note">This is not proof. Verify with the company through its official website.</p>
 </main>
 <script>
@@ -77,6 +105,9 @@ function rich(text) {
 function show(data) {
   $("result").dataset.risk = data.risk;
   $("risk").textContent = data.risk === "Not enough information" ? data.risk : data.risk + " risk";
+  $("score").textContent = "Score " + data.score + ". Medium starts at 20, High at 50.";
+  $("empty").hidden = true;
+  $("fill").style.width = "0";
   $("summary").textContent = data.summary;
   $("signals").replaceChildren(...data.signals.map(s => {
     const li = el("li");
@@ -90,18 +121,23 @@ function show(data) {
     li.append(el("strong", c.name + ": " + (labels[c.status] || c.status)), rich(c.detail));
     return li;
   }));
+  [...$("signals").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
   $("result").hidden = false;
-  $("result").scrollIntoView();
+  requestAnimationFrame(() => requestAnimationFrame(() => $("fill").style.width = Math.min(data.score, 100) + "%"));
+  if (innerWidth < 832) $("result").scrollIntoView();
 }
-for (const id of ["scam", "ok"]) $(id).onclick = () => { $("text").value = samples[id]; $("result").hidden = true; $("status").textContent = ""; };
+for (const id of ["scam", "ok"]) $(id).onclick = () => { $("text").value = samples[id]; $("result").hidden = true; $("empty").hidden = false; $("status").textContent = ""; };
 $("go").onclick = async () => {
   const text = $("text").value.trim();
   if (text.length < 30) { $("status").textContent = "Paste at least 30 characters of the message."; return; }
   $("go").disabled = true;
+  $("form").classList.add("busy");
+  $("empty").hidden = false;
   $("result").hidden = true;
   $("status").textContent = "Reading the message, searching the web and checking company records. This can take up to a minute.";
   try {
     const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(150000)});
+    if (response.status === 422) { $("status").textContent = "The message must be 30 to 5,000 characters."; return; }
     if (!response.ok) throw new Error();
     show(await response.json());
     $("status").textContent = "";
@@ -109,6 +145,7 @@ $("go").onclick = async () => {
     $("status").textContent = "The check did not finish. Make sure the server is running, then select Check offer again.";
   } finally {
     $("go").disabled = false;
+    $("form").classList.remove("busy");
   }
 };
 </script>
