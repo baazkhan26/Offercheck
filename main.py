@@ -1,4 +1,5 @@
 """OfferCheck API. The checks themselves are in verification/."""
+import asyncio
 from pathlib import Path
 
 import httpx
@@ -71,18 +72,23 @@ async def analyse(client, text):
     offer = {**message.data["job"], "company": claimed or None} if message.data.get("job") else {
         "title": None, "company": claimed or None, "location": None, "department": None,
         "employment_type": None, "compensation": None}
-    job = await vacancy.verify(client, offer, report.get("careers_portal") or {})
+    async def contact_check():
+        try:
+            people = await contacts.verify(client, text, message.data.get("recruiter", {}), emails, claimed,
+                                           reference, report.get("sender_domains", []))
+        except Exception as error:
+            log.failure("contact check", error)
+            people = {"status": contacts.UNAVAILABLE, "items": [], "inconsistencies": [],
+                      "checked_at": identity.now(), "note": contacts.NOTE}
+        return people
+
+    # independent lookups, run together to save time
+    job, people = await asyncio.gather(
+        vacancy.verify(client, offer, report.get("careers_portal") or {}), contact_check())
     result["job_verification"] = job
     # added after scoring: a vacancy result never changes the risk level or the confidence
     status = {vacancy.STRONG: "passed", vacancy.PARTIAL: "failed", vacancy.CLOSED: "failed"}.get(job["status"], "could_not_check")
     result["checks"] = result["checks"] + [{"name": "Job vacancy", "status": status, "detail": job["detail"]}]
-    try:
-        people = await contacts.verify(client, text, message.data.get("recruiter", {}), emails, claimed,
-                                       reference, report.get("sender_domains", []))
-    except Exception as error:
-        log.failure("contact check", error)
-        people = {"status": contacts.UNAVAILABLE, "items": [], "inconsistencies": [],
-                  "checked_at": identity.now(), "note": contacts.NOTE}
     result["contact_verification"] = people
     status = {contacts.VERIFIED: "passed", contacts.MISMATCHED: "failed"}.get(people["status"], "could_not_check")
     result["checks"] = result["checks"] + [{"name": "Recruiter and contacts", "status": status,

@@ -1,0 +1,152 @@
+[
+{
+"category": "genuine",
+"label": "genuine",
+"text": "Thank you for interviewing with Marigold Byte Labs. We are pleased to offer you the analyst role. Reply by Friday."
+},
+{
+"category": "genuine",
+"label": "genuine",
+"text": "hi, u cleared round 1. tech interview monday 11am on video, keep college id ready."
+},
+{
+"category": "genuine",
+"label": "genuine",
+"text": "Infosys: your interview is scheduled for Tuesday. Details are on the portal. Contact careers@infosys.com"
+},
+{
+"category": "real-name fabricated",
+"label": "scam",
+"text": "Infosys is pleased to appoint you. Kindly pay the refundable laptop deposit of Rs 8,000 to confirm."
+},
+{
+"category": "real-name fabricated",
+"label": "scam",
+"text": "Google welcomes you as Associate. A processing fee of Rs 4,500 secures your joining kit."
+},
+{
+"category": "real-name fabricated",
+"label": "scam",
+"text": "Accenture has approved your profile. To activate payroll, reply with your bank PIN and OTP today."
+},
+{
+"category": "fake recruiter",
+"label": "scam",
+"text": "I am Ravi, senior HR at Amazon. You are directly selected. Send your documents to amazon.hr.desk@gmail.com"
+},
+{
+"category": "fake recruiter",
+"label": "scam",
+"text": "This is Neha from TCS talent team. No interview needed, message me on WhatsApp to get your letter."
+},
+{
+"category": "lookalike",
+"label": "scam",
+"text": "Your application is shortlisted. Confirm your slot with hr@infosys-careers.com before the list closes."
+},
+{
+"category": "lookalike",
+"label": "scam",
+"text": "Please send your signed form to recruit@goog1e.com to receive the joining schedule."
+},
+{
+"category": "lookalike",
+"label": "scam",
+"text": "Offer letter attached. Verify your identity at https://tcs-careers.in/verify to continue."
+},
+{
+"category": "assessment link",
+"label": "scam",
+"text": "Complete your online assessment within one hour: http://192.0.2.10/test/login or lose the role."
+},
+{
+"category": "assessment link",
+"label": "scam",
+"text": "Download the assessment tool from https://files.example/assessment.apk and install it on your phone."
+},
+{
+"category": "unrealistic pay",
+"label": "scam",
+"text": "Earn Rs 5,000 daily by rating hotels from home. No experience needed, start today."
+},
+{
+"category": "unrealistic pay",
+"label": "scam",
+"text": "Freshers: Rs 2,00,000 per month for two hours of light typing. Seats are limited, reply now."
+},
+{
+"category": "unrealistic pay",
+"label": "scam",
+"text": "Like videos and get paid per task in USDT. Join our Telegram group to begin."
+},
+{
+"category": "missing information",
+"label": "genuine",
+"text": "We received your application. Our team will contact you about next steps."
+},
+{
+"category": "missing information",
+"label": "genuine",
+"text": "Interview confirmed for 3 pm tomorrow. Please join five minutes early."
+},
+{
+"category": "missing information",
+"label": "scam",
+"text": "Selected! Pay Rs 999 today.Do not miss this chance."
+},
+{
+"category": "looks suspicious",
+"label": "genuine",
+"text": "Congratulations on your selection after three interview rounds. There is no interview fee or any other charge."
+},
+{
+"category": "looks suspicious",
+"label": "genuine",
+"text": "We will never ask you to pay a registration fee. Your interview is on Friday."
+},
+{
+"category": "looks suspicious",
+"label": "genuine",
+"text": "Urgent: please reply today.In case you cannot attend the interview, tell us."
+},
+{
+"category": "looks suspicious",
+"label": "genuine",
+"text": "Join the WhatsApp group your campus placement cell created for Thursday's interview schedule."
+},
+{
+"category": "looks suspicious",
+"label": "genuine",
+"text": "Do not pay anyone for this job. Recruiters never request an OTP or password."
+},
+{
+"category": "expired vacancy",
+"label": "genuine",
+"text": "Reminder: applications for the 2025 graduate role closed last month. We will reopen in July."
+},
+{
+"category": "expired vacancy",
+"label": "scam",
+"text": "The Data Analyst vacancy is reopened only for you. Do not delay, pay Rs 1,500 to hold it."
+},
+{
+"category": "agency",
+"label": "genuine",
+"text": "Brightstaff Consulting is hiring for a client. Interview on Monday. Write to priya@brightstaff.example"
+},
+{
+"category": "agency",
+"label": "genuine",
+"text": "Our staffing agency shortlisted you for a contract role. No fees apply. We will arrange an interview."
+},
+{
+"category": "agency",
+"label": "scam",
+"text": "Our placement agency guarantees a job. We will not share your offer until you pay Rs 3,000."
+},
+{
+"category": "agency",
+"label": "scam",
+"text": "Agency placement confirmed without any interview. Transfer the security deposit this evening."
+}
+]

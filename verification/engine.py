@@ -40,7 +40,7 @@ def assess(result: dict, fired: dict, analysed: bool) -> dict:
             # lookalikes and domain differences are already counted as sender identity
             other = [x for x in u["findings"] if not x.startswith(("Lookalike", "Not on the company"))]
             if other:
-                add("link", 15, "Suspicious link", " ".join(other))
+                add("link", 25 if any("IP address" in x or "downloadable" in x for x in other) else 15, "Suspicious link", " ".join(other))
     if job["status"] in ("closed", "partial_match"):
         add("vacancy", 15, "Offer conflicts with the official vacancy", job["detail"], job["vacancy_url"])
     for i in ai["indicators"]:

@@ -8,7 +8,7 @@ import httpx
 from pydantic import BaseModel
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"')\]]+|\b(?:[a-z0-9-]+\.)+(?:com|in|org|net|io|co|ly|me|xyz)\b(?:/[^\s<>\"')\]]*)?", re.I)
+LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"')\]]+|\b(?:[a-z0-9-]+\.)+(?-i:com|in|org|net|io|co|ly|me|xyz|COM|IN|ORG|NET)\b(?:/[^\s<>\"')\]]*)?", re.I)
 
 
 class Facts(BaseModel):
