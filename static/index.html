@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OfferCheck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap">
+<style>
+:root{--bg:#e9eef3;--paper:#fff;--ink:#16283d;--soft:#53657a;--line:#c5d0dc;--c:#53657a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:2rem 1rem 3rem}
+h1{font-size:2.6rem;line-height:1.1;margin:0 0 .25rem}
+h2{font-size:1.15rem;margin:2rem 0 .5rem}
+p{margin:.35rem 0}
+label{display:block;margin:1.5rem 0 .4rem;font-weight:700}
+textarea{width:100%;min-height:12rem;padding:1rem;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:4px;resize:vertical}
+button{font:inherit;padding:.6rem 1rem;border:1px solid var(--ink);border-radius:4px;background:none;color:var(--ink);cursor:pointer}
+button#go{background:var(--ink);color:#fff;font-weight:700;width:100%;margin-top:.75rem}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.stamp{display:inline-block;margin:1.5rem 0 1rem;padding:.3rem 1rem;border:4px double var(--c);border-radius:6px;color:var(--c);font-size:1.7rem;font-weight:700;transform:rotate(-2deg)}
+[data-risk=Low]{--c:#1d7a46}[data-risk=Medium]{--c:#945b00}[data-risk=High]{--c:#b3261e}
+ul{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:4px}
+li{padding:.8rem 1rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#signals li{border-left:4px solid var(--c)}
+a{color:#1b5cb8}
+small{color:var(--soft);font-size:.9rem}
+.note{margin-top:2rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>OfferCheck</h1>
+<p>Paste a job or internship message to see its warning signs before you reply or pay.</p>
+<label for="text">The message you received</label>
+<textarea id="text" maxlength="5000" placeholder="Paste the whole message, including any email addresses and links"></textarea>
+<div class="row"><button type="button" id="scam">Try a suspicious sample</button><button type="button" id="ok">Try an ordinary sample</button></div>
+<button type="button" id="go">Check offer</button>
+<p id="status" role="status"></p>
+<section id="result" hidden aria-live="polite">
+<div class="stamp" id="risk"></div>
+<p id="summary"></p>
+<h2>Warning signs</h2>
+<ul id="signals"></ul>
+<h2>Checks</h2>
+<ul id="checks"></ul>
+</section>
+<p class="note">This is not proof. Verify with the company through its official website.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const samples = {
+  scam: "Congratulations! You are selected at Zentrovia Softworks without interview. Pay Rs 2,499 training fee today or lose the seat. Reply to zentrovia.hr@gmail.com",
+  ok: "Hello, thank you for applying to Marigold Byte Labs. We would like to schedule an interview for the intern role next week. Please reply with a time that suits you."
+};
+const labels = {passed: "Passed", failed: "Failed", could_not_check: "Could not check"};
+
+function el(tag, text) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  return node;
+}
+function link(url, text) {
+  const a = el("a", text);
+  a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  return a;
+}
+// Text stays text; only http(s) addresses become links.
+function rich(text) {
+  const p = el("p");
+  String(text).split(/(https?:\/\/[^\s)]+)/).forEach((part, i) =>
+    p.append(i % 2 ? link(part, part) : part));
+  return p;
+}
+function show(data) {
+  $("result").dataset.risk = data.risk;
+  $("risk").textContent = data.risk === "Not enough information" ? data.risk : data.risk + " risk";
+  $("summary").textContent = data.summary;
+  $("signals").replaceChildren(...data.signals.map(s => {
+    const li = el("li");
+    li.append(el("strong", s.title), el("p", s.detail));
+    if (/^https?:\/\//i.test(s.source_url || "")) li.append(link(s.source_url, "View source"));
+    return li;
+  }));
+  if (!data.signals.length) $("signals").append(el("li", "None found by the checks that ran."));
+  $("checks").replaceChildren(...data.checks.map(c => {
+    const li = el("li");
+    li.append(el("strong", c.name + ": " + (labels[c.status] || c.status)), rich(c.detail));
+    return li;
+  }));
+  $("result").hidden = false;
+  $("result").scrollIntoView();
+}
+for (const id of ["scam", "ok"]) $(id).onclick = () => { $("text").value = samples[id]; $("result").hidden = true; $("status").textContent = ""; };
+$("go").onclick = async () => {
+  const text = $("text").value.trim();
+  if (text.length < 30) { $("status").textContent = "Paste at least 30 characters of the message."; return; }
+  $("go").disabled = true;
+  $("result").hidden = true;
+  $("status").textContent = "Reading the message, searching the web and checking company records. This can take up to a minute.";
+  try {
+    const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(150000)});
+    if (!response.ok) throw new Error();
+    show(await response.json());
+    $("status").textContent = "";
+  } catch {
+    $("status").textContent = "The check did not finish. Make sure the server is running, then select Check offer again.";
+  } finally {
+    $("go").disabled = false;
+  }
+};
+</script>
+</body>
+</html>

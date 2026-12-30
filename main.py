@@ -53,7 +53,7 @@ async def website(client, company):
         note = "Website found and read." if page else "Website found, but no text could be read."
     except produck.ProduckError as error:
         note = f"Website found, but reading it failed: {error}."
-    return domain, check(name, "passed", f"{note} Likely official domain: {domain}")
+    return domain, check(name, "passed", f"{note} Likely official domain: https://{domain}")
 
 
 async def reports(client, company):

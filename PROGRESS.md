@@ -38,3 +38,7 @@ Unit tests pass with fake services. NOT yet run against live Produck or Gemini.
     python -m pytest -q
     python live_test.py
 Report both JSON results. Do not start phase 3 without approval.
+
+## Phase 3 (page)
+static/index.html added. 5 tests pass; page checked at phone width with fake services.
+Next: run both samples live in the browser (uvicorn main:app), report results. Then phase 4.

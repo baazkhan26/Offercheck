@@ -41,3 +41,8 @@ def test_failed_services_do_not_crash(monkeypatch):
     assert data["risk"] == "High" and data["score"] == 65
     assert any(c["status"] == "could_not_check" for c in data["checks"])
     assert client.post("/api/check", json={"text": "short"}).status_code == 422
+
+
+def test_page_is_served():
+    response = TestClient(main.app).get("/")
+    assert response.status_code == 200 and "Check offer" in response.text
