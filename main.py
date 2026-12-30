@@ -103,7 +103,8 @@ async def analyse(client, text):
     try:
         facts = await extract.extract_facts(client, text)
         analysed = True
-        checks.append(check("Message analysis", "passed", "The message was read."))
+        kind = f" It looks like: {facts.message_type}." if facts.message_type else ""
+        checks.append(check("Message analysis", "passed", "The message was read." + kind))
     except Exception as error:  # Gemini down or bad reply; the offer is never logged
         facts, analysed = extract.Facts(), False
         checks.append(check("Message analysis", "could_not_check", f"AI reading failed ({type(error).__name__}), so backup pattern rules were used."))
@@ -140,14 +141,29 @@ async def analyse(client, text):
     else:
         checks.append(check("Company checks", "could_not_check", "No company name was identified."))
 
-    contacts = [c for c in emails + links if scoring.domain_of(c) not in scoring.FREE]
+    # an impostor warning about a brand means little if the message itself shows no sign
+    if "scam_report" in found and not set(found) - {"scam_report"}:
+        report = found.pop("scam_report")
+        for c in checks:
+            if c["name"] == "Scam reports":
+                c.update(status="passed", detail="Reports mention this name, but this message shows no other warning sign, "
+                                                 f"so no points were added. Read: {report['source_url']}")
+
+    contacts = [c for c in emails + links
+                if scoring.domain_of(c) not in scoring.FREE | scoring.MAILERS]
     if official and contacts:
         other = [c for c in contacts if scoring.domain_of(c) != official]
-        if other:
-            found["domain"] = signal("Email or link does not match the company website",
-                                     f"{other[0]} is not on {official}.", f"https://{official}")
-        checks.append(check("Email and link domains", "failed" if other else "passed",
-                            f"Compared with {official}."))
+        # same name, different ending (acme.news / acme.com): only counted alongside other signs
+        same_name = all(scoring.domain_of(c).split(".")[0] == official.split(".")[0] for c in other)
+        if other and same_name and not found:
+            checks.append(check("Email and link domains", "could_not_check",
+                                f"Uses {scoring.domain_of(other[0])}; the website found is {official}. Same name, but ownership is not confirmed."))
+        else:
+            if other:
+                found["domain"] = signal("Email or link does not match the company website",
+                                         f"{other[0]} is not on {official}.", f"https://{official}")
+            checks.append(check("Email and link domains", "failed" if other else "passed",
+                                f"Compared with {official}."))
     else:
         checks.append(check("Email and link domains", "could_not_check",
                             "Needs both a company website and a company email or link."))

@@ -43,6 +43,10 @@ def domain_of(value: str) -> str:
     return ".".join(parts[-size:])
 
 
+# links added by bulk email tools say nothing about who the sender is
+MAILERS = {"moengage.com", "sendgrid.net", "list-manage.com", "mailchimp.com", "hubspotlinks.com", "mailjet.com"}
+
+
 def words(name: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", name.lower()) if w not in SUFFIXES]
 
