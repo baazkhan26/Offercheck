@@ -51,3 +51,11 @@ Done. Checks moved into `verification/` (see AUDIT.md). The app calls Produck th
 25 tests pass with fake services; same responses as V5 in 4,000 fake scenarios. NOT run live.
 Run: `python -m uvicorn main:app`. Tests: `python -m pytest -q`.
 Next: run `python live_test.py`, then wait for the V6 Phase 2 specification. Known bugs are listed in AUDIT.md.
+
+## V6 Phase 2 (company identity verification)
+Done. New: verification/domains.py, identity.py, registry.json, tests/test_identity.py, live_test_identity.py; a "Company identity" section on the page.
+56 tests pass with fake services. NOT run live. Two things to confirm live:
+1. Exa `includeDomains: ["wikipedia.org"]` returns the company article.
+2. Firecrawl's markdown of a Wikipedia infobox matches INFOBOX_SITE in verification/company.py (expects `Website | ...url`).
+If either fails, unlisted companies show "unknown" rather than "verified".
+Next: `python live_test_identity.py` (uses credits), then wait for the Phase 3 specification.

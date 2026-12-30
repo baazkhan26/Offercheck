@@ -53,5 +53,6 @@ async def analyse(client, text: str) -> ModuleResult:
 
     emails, links = extract.find_contacts(text)
     result.data = {"analysed": analysed, "emails": emails, "links": links,
-                   "company": company_name(facts, emails)}
+                   "company": company_name(facts, emails),
+                   "company_from_ai": bool((facts.company_name or "").strip())}
     return result

@@ -23,6 +23,11 @@ Open http://127.0.0.1:8000. Tests: `python -m pytest -q`.
 
 CompanyEnrich needed its own provider key, so company records come from GLEIF.
 
+## Company identity
+Each result has a `company_verification` block: whether the company is documented, its website, careers page and email domains with evidence links and times, and a verdict for every sender domain (verified, mismatched, unknown or unavailable).
+
+A domain counts as verified only if it comes from the company's own recruitment guidance (`verification/registry.json`: Google, Amazon, Infosys, TCS, Accenture) or from the website field of the company's Wikipedia article. A name match alone is "unknown". Wikipedia can be edited by anyone, and the registry needs re-checking over time. Lookalike detection is pattern-based and will miss some.
+
 ## Code layout
 `main.py` runs the steps. Each kind of check is its own module in `verification/`. Points are in `scoring.py`. See `AUDIT.md`.
 

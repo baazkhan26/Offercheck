@@ -71,6 +71,10 @@ a{color:#2563a8;text-underline-offset:3px}
 <p id="summary"></p>
 <h2>Warning signs</h2>
 <ul id="signals"></ul>
+<div id="identity" hidden>
+<h2>Company identity</h2>
+<ul id="company"></ul>
+</div>
 <h2>Checks</h2>
 <ul id="checks"></ul>
 </section>
@@ -123,10 +127,33 @@ function show(data) {
     li.append(el("strong", c.name + ": " + (labels[c.status] || c.status)), rich(c.detail));
     return li;
   }));
-  [...$("signals").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
+  showCompany(data.company_verification);
+  [...$("signals").children, ...$("company").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
   $("result").hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $("fill").style.width = Math.min(data.score, 100) + "%"));
   if (innerWidth < 832) $("result").scrollIntoView();
+}
+const statusText = {verified: "Verified", mismatched: "Does not match", unknown: "Unknown", unavailable: "Could not check"};
+function showCompany(report) {
+  $("identity").hidden = !report || !report.company;
+  if ($("identity").hidden) { $("company").replaceChildren(); return; }
+  const row = (title, detail, urls) => {
+    const li = el("li");
+    li.append(el("strong", title), el("p", detail));
+    [...new Set(urls)].filter(u => /^https?:\/\//i.test(u || "")).forEach((u, i) =>
+      li.append(link(u, i ? "More evidence" : "Evidence"), " "));
+    return li;
+  };
+  const part = (name, x) => row(name + ": " + statusText[x.status],
+    x.detail + (x.url ? " " + x.url : ""), x.evidence.map(e => e.url));
+  $("company").replaceChildren(
+    row(report.company + ": " + statusText[report.status].toLowerCase() + " sender domain", report.note +
+        " Checked " + new Date(report.checked_at).toLocaleString() + ".", []),
+    part("Company exists", report.existence),
+    part("Official website", report.official_website),
+    part("Careers page", report.careers_portal),
+    ...report.email_domains.map(d => row("Email domain " + d.domain + ": " + statusText[d.status], "Listed by the source linked.", [d.evidence_url])),
+    ...report.sender_domains.map(d => row(d.domain + ": " + statusText[d.status], d.reason, [])));
 }
 for (const id of ["scam", "ok"]) $(id).onclick = () => { $("text").value = samples[id]; $("result").hidden = true; $("empty").hidden = false; $("status").textContent = ""; };
 $("go").onclick = async () => {
