@@ -74,6 +74,7 @@ a{color:#2563a8;text-underline-offset:3px}
 <section id="job" hidden></section>
 <section id="contacts" hidden></section>
 <section id="patterns" hidden></section>
+<section id="urls" hidden></section>
 <div id="identity" hidden>
 <h2>Company identity</h2>
 <ul id="company"></ul>
@@ -134,6 +135,7 @@ function show(data) {
   showJob(data.job_verification);
   showContacts(data.contact_verification);
   showPatterns(data.pattern_analysis);
+  showUrls(data.url_analysis);
   [...$("signals").children, ...$("company").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
   $("result").hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $("fill").style.width = Math.min(data.score, 100) + "%"));
@@ -169,6 +171,17 @@ function showPatterns(a) {
   $("patterns").replaceChildren(el("h2", "AI pattern analysis"), ...(a.risk_note ? [el("p", a.risk_note)] : []),
     ...(a.indicators.length ? a.indicators.flatMap(i => [el("h3", i.title + " (severity: " + i.severity + ", confidence: " + i.confidence + ")"),
       el("p", i.explanation), el("blockquote", i.quote)]) : [el("p", none)]));
+}
+const urlText = {malicious: "Malicious (threat intelligence)", suspicious: "Suspicious", safe_indicator: "Safe indicator", unknown: "Unknown"};
+function showUrls(a) {
+  $("urls").hidden = !a || !a.urls.length;
+  if ($("urls").hidden) return;
+  // submitted addresses are shown as plain text, never as clickable links
+  $("urls").replaceChildren(el("h2", "Link analysis"),
+    ...a.urls.flatMap(u => [el("h3", urlText[u.verdict] + ": " + u.url), ...u.findings.map(f => el("p", f)),
+      ...(u.redirect ? [el("p", u.redirect.detail + (u.redirect.final_url ? " " + u.redirect.final_url : "")),
+        el("p", "Threat intelligence: " + u.threat_intelligence.status + ". Domain registration: " + u.registration.status + ".")] : [])]),
+    el("p", a.note));
 }
 const statusText = {verified: "Verified", mismatched: "Does not match", unknown: "Unknown", unavailable: "Could not check"};
 function showCompany(report) {

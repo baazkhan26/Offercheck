@@ -71,3 +71,7 @@ Fake-service tests only. Next: live check of the on-site name and agency searche
 ## V6 Phase 5: AI scam pattern analysis
 `verification/patterns.py`, `pattern_analysis` in the reply. Two high/high indicators lift Low to Medium; points unchanged.
 AI judgement is untested: run `python live_test_patterns.py`. Wait for the next phase.
+
+## V6 Phase 6: URL analysis
+`verification/urls.py`, `url_analysis` in the reply. Redirects opt-in (URL_FOLLOW_REDIRECTS=1, via Firecrawl; `metadata.url` unverified live).
+Threat intelligence and domain registration are stubs returning unavailable: discover Produck routes, inspect schemas, then fill `threat_lookup` and `registration_lookup`.

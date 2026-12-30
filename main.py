@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import scoring
-from verification import base, company, contacts, domains, identity, links, log, patterns, recruiter, risk, text_analysis, vacancy
+from verification import base, company, contacts, domains, identity, links, log, patterns, recruiter, risk, text_analysis, urls, vacancy
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = FastAPI(title="OfferCheck")
@@ -58,6 +58,9 @@ async def analyse(client, text):
         "warning_signs": list(signals), "checks": [{"name": c["name"], "status": c["status"]} for c in checks]})
     patterns.escalate(result, analysis)
     result["pattern_analysis"] = analysis
+    result["url_analysis"] = await urls.analyse(client, text, reference, lookalikes)
+    if any(u["verdict"] == urls.MALICIOUS for u in result["url_analysis"]["urls"]):
+        result["risk"] = "High"
     try:
         result["summary"] = await extract.summarise(client, result)
     except Exception as error:
