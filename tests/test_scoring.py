@@ -53,6 +53,9 @@ def test_bad_input():
 
 
 SCENARIOS = [
+    ("We pay a stipend of Rs 15,000 per month to all interns.", set()),
+    ("The company will pay you Rs 20,000 and cover travel charges.", set()),
+    ("To continue, you have to pay Rs 999 before joining.", {"money"}),
     ("Pay a registration fee of Rs 500 to confirm your internship seat.", {"money"}),
     ("Kindly share the OTP you received so we can verify your application.", {"credentials"}),
     ("Earn Rs 3000 per day. Just like YouTube videos. Message us on Telegram.", {"task_scam", "chat_app"}),

@@ -3,7 +3,7 @@ import re
 
 NEGATED = re.compile(r"\b(never|do not|don't|does not|doesn't|will not|won't|not (?:ask|charge|required)|no (?:\w+ )?(?:fee|charge|payment|deposit))", re.I)
 RULES = {
-    "money": r"\b(pay|deposit|send|transfer)\b.{0,50}(\brs\b|₹|\$|\binr\b|\bfees?\b|amount|charges?)|\b(registration|training|security|processing|verification|joining) (fees?|deposit|charges?)\b",
+    "money": r"\b(you (have to|must|need to|should|are required to)|please|kindly)\s+(pay|deposit|send|transfer)\b|(^|[.!:] )(pay|deposit)\b.{0,50}(\brs\b|₹|\$|\binr\b|\bfees?\b|charges?)|\b(registration|training|security|processing|verification|joining) (fees?|deposit|charges?)\b",
     "credentials": r"\b(share|send|enter|provide|tell|forward)\b.{0,40}\b(otp|password|pin|cvv)\b",
     "urgency": r"\b(immediately|urgent(ly)?|within \d+ ?(hours?|hrs?|minutes?)|today only|last chance|or lose|expires? (today|soon))\b|\btoday\b.{0,20}\blose\b",
     "no_interview": r"\b(without (any )?(an )?interview|no interview|directly selected|you (have been|are) (selected|shortlisted) without)\b",
