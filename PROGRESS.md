@@ -1,23 +1,33 @@
 # OfferCheck progress
 
 ## Current phase
-1 (test services): script written, NOT yet run against Produck.
+1 (test services): COMPLETE. All three jobs tested and verified against Produck REST API.
 
 ## Works
-- Script handles a missing key and network errors.
+- `GET /services` returns 200 with 55 providers.
+- Web search: `exa:post:/search` (`auth_policy=instant`) returns 200 (`tavily:post:/search` is also `instant`).
+- Website read: `firecrawl:post:/scrape` (`auth_policy=instant`) returns 200.
+- Company lookup: `gleif:get:/lei-records` (`auth_policy=public`) returns 200.
 
-## Fails
-- From the authoring sandbox only: `curl: (6) Could not resolve host: agentic.tryproduck.com`
+## Fails / Needs provider key
+- `companyenrich` (`companyenrich:post:/v2/companies/search`, `companyenrich:get:/v2/companies/enrich`): `auth_policy=managed` / `connect_required` (requires provider key); fell back to `gleif:get:/lei-records`.
+- `tavily:post:/extract` and `exa:post:/contents`: `auth_policy=managed` / `connect_required` (require provider keys).
 
 ## Route IDs and parameters
-None confirmed yet.
+- Web search (`body_search.json`): `route_id: "exa:post:/search"`, `body: {"query": "<string>", "numResults": <int>}`
+  - Response: `body.requestId`, `body.resolvedSearchType`, `body.results[]` (`id`, `title`, `url`), `body.searchTime`, `latency_ms`
+- Website read (`body_read.json`): `route_id: "firecrawl:post:/scrape"`, `body: {"url": "<uri>", "formats": ["markdown"]}`
+  - Response: `body.data.markdown` (plus `metadata` / `links` if requested)
+- Company lookup (`body_company.json`): `route_id: "gleif:get:/lei-records"`, `query: {"filter[entity.legalName]": "<string>", "page[size]": <int>}`
+  - Response: `body.meta` (`goldenCopy`, `pagination`), `body.links`, `body.data[]` (`type`, `id`, `attributes.lei`, `attributes.entity.legalName.name`, `attributes.entity.legalAddress`, `attributes.entity.status`, `attributes.entity.jurisdiction`)
 
 ## Run
     pip install -r requirements.txt
     cp .env.example .env   # then add keys
     python test_services.py discover
+    python test_services.py call body_search.json
+    python test_services.py call body_read.json
+    python test_services.py call body_company.json
 
 ## Next step
-Read discovery.json, write one body.json each for search, website read and company
-lookup from the route schemas, then run `python test_services.py call body.json`.
-Record results here. Do not start phase 2 without approval.
+Ready for Phase 2 (FastAPI backend + Gemini extraction/explanation + web UI) upon approval.
