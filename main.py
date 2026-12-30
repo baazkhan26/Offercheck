@@ -25,7 +25,6 @@ class Offer(BaseModel):
 RULE_TEXT = {
     "money": ("Asks you to pay money", "Genuine employers do not usually charge applicants."),
     "credentials": ("Asks for OTP, password or PIN", "Never share these with anyone."),
-    "urgency": ("Pressure to act immediately", "Urgency is used to stop you from verifying."),
     "no_interview": ("Selected without applying or interview", "Real hiring normally involves some assessment."),
     "chat_app": ("Moves you to a chat app", "Check the recruiter through the company website."),
     "task_scam": ("Offers money for simple online tasks", "This is a common pattern in job fraud."),
@@ -113,7 +112,6 @@ async def analyse(client, text):
         ("money", facts.money_requested, "Asks you to pay money", "Genuine employers do not usually charge applicants."),
         ("credentials", facts.credentials_requested, "Asks for OTP, password or PIN", "Never share these with anyone."),
         ("no_interview", facts.selected_without_interview, "Selected without applying or interview", "Real hiring normally involves some assessment."),
-        ("urgency", "; ".join(facts.urgency_phrases or []), "Pressure to act immediately", "Urgency is used to stop you from verifying."),
     ]:
         if value:
             found[key] = signal(title, f"Message says: “{value[:200]}”. {detail}")

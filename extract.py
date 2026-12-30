@@ -19,7 +19,6 @@ class Facts(BaseModel):
     money_requested: str | None = None
     credentials_requested: str | None = None
     selected_without_interview: str | None = None
-    urgency_phrases: list[str] | None = None
 
 
 EXTRACT_PROMPT = """Extract facts from the job message between <message> tags.
@@ -31,8 +30,7 @@ message_type (one of: job offer, interview invite, competition or event, newslet
 role, pay,
 money_requested (exact phrase asking the applicant to pay a fee, deposit, training or kit),
 credentials_requested (exact phrase asking the applicant for an OTP, password or bank PIN),
-selected_without_interview (exact phrase saying they are selected with no application or interview),
-urgency_phrases (list of exact phrases pressing them to act now).
+selected_without_interview (exact phrase saying they are selected with no application or interview).
 A statement such as "we never ask for fees" is NOT a request."""
 
 

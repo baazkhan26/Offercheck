@@ -3,7 +3,7 @@ import re
 from urllib.parse import urlparse
 
 POINTS = {"money": 50, "credentials": 50, "free_email": 15, "domain": 20,
-          "urgency": 10, "no_interview": 15, "scam_report": 20,
+          "no_interview": 15, "scam_report": 20,
           "chat_app": 15, "task_scam": 40, "short_link": 15}
 FREE = {"gmail.com", "googlemail.com", "yahoo.com", "yahoo.in", "yahoo.co.in",
         "outlook.com", "hotmail.com", "live.com"}

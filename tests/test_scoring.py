@@ -59,7 +59,7 @@ SCENARIOS = [
     ("Pay a registration fee of Rs 500 to confirm your internship seat.", {"money"}),
     ("Kindly share the OTP you received so we can verify your application.", {"credentials"}),
     ("Earn Rs 3000 per day. Just like YouTube videos. Message us on Telegram.", {"task_scam", "chat_app"}),
-    ("You are directly selected. Confirm within 2 hours at bit.ly/abc123.", {"no_interview", "urgency", "short_link"}),
+    ("You are directly selected. Confirm within 2 hours at bit.ly/abc123.", {"no_interview", "short_link"}),
     ("We never ask for any fee or deposit. Your interview is on Monday.", set()),
     ("No registration fee is required. Please do not share your password with anyone.", set()),
     ("Thank you for applying. We would like to schedule an interview next week.", set()),
