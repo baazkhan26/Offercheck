@@ -75,3 +75,7 @@ AI judgement is untested: run `python live_test_patterns.py`. Wait for the next 
 ## V6 Phase 6: URL analysis
 `verification/urls.py`, `url_analysis` in the reply. Redirects opt-in (URL_FOLLOW_REDIRECTS=1, via Firecrawl; `metadata.url` unverified live).
 Threat intelligence and domain registration are stubs returning unavailable: discover Produck routes, inspect schemas, then fill `threat_lookup` and `registration_lookup`.
+
+## V6 Phase 7: risk engine and dashboard
+`verification/engine.py` now sets risk (Low/Moderate/High/Critical), score, verdict and confidence_score.
+Fake-service tests only. No phase has had a live run yet.

@@ -77,7 +77,7 @@ def test_lookalikes(monkeypatch, company, contact):
     data, report, senders = run(monkeypatch, company, message(contact))
     assert report["status"] == "mismatched" and "mismatched" in senders.values()
     assert any(s["title"] == "Lookalike email or link domain" for s in data["signals"])
-    assert data["score"] == 20  # the existing domain points, no new weights
+    assert data["score"] == 35 and data["assessment"]["verdict"] == "Suspicious"
 
 
 def test_lookalike_without_ai_company_name(monkeypatch):

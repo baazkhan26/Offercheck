@@ -36,7 +36,7 @@ button:disabled{opacity:.55;cursor:wait}
 #result{border-top:3px solid var(--c);padding-top:1rem}
 #result:not([hidden]),li{animation:in .4s ease both;animation-delay:calc(var(--i,0)*60ms)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
-[data-risk=Low]{--c:#247a4b}[data-risk=Medium]{--c:#97610a}[data-risk=High]{--c:#b42f24}
+[data-risk=Low]{--c:#247a4b}[data-risk=Moderate]{--c:#97610a}[data-risk=High]{--c:#b42f24}[data-risk=Critical]{--c:#8b1010}
 #risk{font-size:2.4rem;font-weight:700;color:var(--c);letter-spacing:-.02em}
 .meter{position:relative;height:6px;background:var(--line);margin:.75rem 0 .25rem}
 #fill{height:100%;width:0;background:var(--c);transition:width .9s cubic-bezier(.2,.8,.2,1)}
@@ -66,9 +66,10 @@ a{color:#2563a8;text-underline-offset:3px}
 <p id="empty">Your result appears here, with each warning sign and the checks behind it.</p>
 <section id="result" hidden aria-live="polite">
 <div id="risk"></div>
-<div class="meter" aria-hidden="true"><div id="fill"></div><i style="left:20%"></i><i style="left:50%"></i></div>
+<div class="meter" aria-hidden="true"><div id="fill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
 <small id="score"></small>
 <p id="summary"></p>
+<section id="dash"></section>
 <h2>Warning signs</h2>
 <ul id="signals"></ul>
 <section id="job" hidden></section>
@@ -113,19 +114,20 @@ function rich(text) {
 }
 function show(data) {
   $("result").dataset.risk = data.risk;
-  $("risk").textContent = data.risk === "Not enough information" ? data.risk : data.risk + " risk";
-  $("score").textContent = "Score " + data.score + ". Medium starts at 20, High at 50. Evidence: " + data.confidence.toLowerCase() + "." +
-    (data.confidence === "Good" ? "" : " Some checks could not run, so verify this yourself.");
+  const d = data.assessment;
+  $("risk").textContent = d.verdict + " · " + data.risk + " risk";
+  $("score").textContent = "Risk score " + d.score + " of 100. Confidence " + d.confidence_score + " of 100 (how much could be checked).";
+  showDashboard(d);
   $("empty").hidden = true;
   $("fill").style.width = "0";
   $("summary").textContent = data.summary;
-  $("signals").replaceChildren(...data.signals.map(s => {
+  $("signals").replaceChildren(...d.red_flags.map(s => {
     const li = el("li");
-    li.append(el("strong", s.title), el("p", s.detail));
+    li.append(el("strong", s.title), el("p", s.detail + " (" + s.basis + ", " + s.points + " points)"));
     if (/^https?:\/\//i.test(s.source_url || "")) li.append(link(s.source_url, "View source"));
     return li;
   }));
-  if (!data.signals.length) $("signals").append(el("li", "None found by the checks that ran."));
+  if (!d.red_flags.length) $("signals").append(el("li", "None found by the checks that ran."));
   $("checks").replaceChildren(...data.checks.map(c => {
     const li = el("li");
     li.append(el("strong", c.name + ": " + (labels[c.status] || c.status)), rich(c.detail));
@@ -182,6 +184,21 @@ function showUrls(a) {
       ...(u.redirect ? [el("p", u.redirect.detail + (u.redirect.final_url ? " " + u.redirect.final_url : "")),
         el("p", "Threat intelligence: " + u.threat_intelligence.status + ". Domain registration: " + u.registration.status + ".")] : [])]),
     el("p", a.note));
+}
+function showDashboard(d) {
+  const block = (title, lines) => [el("h3", title), ...(lines.length ? lines : ["None."]).map(t => el("p", t))];
+  $("dash").replaceChildren(
+    ...block("Verification", Object.entries(d.modules).map(([k, v]) => k + ": " + v.replaceAll("_", " "))),
+    ...block("Compensation", [d.compensation]),
+    ...block("Positive indicators", d.positives),
+    ...block("Missing information (not counted as risk)", d.missing),
+    el("h3", "Evidence sources"),
+    ...d.evidence.filter(e => /^https?:\/\//i.test(e.url || "")).map(e => {
+      const p = el("p");
+      p.append(link(e.url, e.source), " — checked " + new Date(e.checked_at).toLocaleString());
+      return p;
+    }),
+    el("p", "Assessed " + new Date(d.assessed_at).toLocaleString() + "."));
 }
 const statusText = {verified: "Verified", mismatched: "Does not match", unknown: "Unknown", unavailable: "Could not check"};
 function showCompany(report) {

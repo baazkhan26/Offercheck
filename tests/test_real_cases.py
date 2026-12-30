@@ -13,7 +13,7 @@ Top 4 finalists get a chance to intern. Taj vouchers worth up to Rs 50,000. T&C 
 SCAM = "From: unstop.hr@gmail.com You are selected by Unstop. Pay a registration fee of Rs 999 today."
 
 
-@pytest.mark.parametrize("text,risk", [(PROMO, "Low"), (SCAM, "High")])
+@pytest.mark.parametrize("text,risk", [(PROMO, "Low"), (SCAM, "Critical")])
 def test_case(monkeypatch, text, risk):
     async def facts(client, message):
         return extract.Facts(company_name="Unstop")

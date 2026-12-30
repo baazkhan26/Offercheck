@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import scoring
-from verification import base, company, contacts, domains, identity, links, log, patterns, recruiter, risk, text_analysis, urls, vacancy
+from verification import base, company, contacts, domains, engine, identity, links, log, patterns, recruiter, risk, text_analysis, urls, vacancy
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = FastAPI(title="OfferCheck")
@@ -56,17 +56,8 @@ async def analyse(client, text):
     result = risk.assess(signals, checks, message)
     analysis = await patterns.analyse(client, text, {
         "warning_signs": list(signals), "checks": [{"name": c["name"], "status": c["status"]} for c in checks]})
-    patterns.escalate(result, analysis)
     result["pattern_analysis"] = analysis
     result["url_analysis"] = await urls.analyse(client, text, reference, lookalikes)
-    if any(u["verdict"] == urls.MALICIOUS for u in result["url_analysis"]["urls"]):
-        result["risk"] = "High"
-    try:
-        result["summary"] = await extract.summarise(client, result)
-    except Exception as error:
-        log.failure("AI summary", error)
-        result["summary"] = f"Risk level: {result['risk']}. Warning signs found: {len(signals)}. See the details below."
-
     # added after the summary, so the summary prompt stays the same as before
     report = employer.data.get("report") or identity.empty(claimed)
     try:
@@ -96,6 +87,14 @@ async def analyse(client, text):
     status = {contacts.VERIFIED: "passed", contacts.MISMATCHED: "failed"}.get(people["status"], "could_not_check")
     result["checks"] = result["checks"] + [{"name": "Recruiter and contacts", "status": status,
                                             "detail": f"Result: {people['status']}."}]
+    assessment = engine.assess(result, signals, bool(message.data.get("analysed")))
+    result["assessment"] = assessment
+    result.update({k: assessment[k] for k in ("risk", "score", "confidence_score")})
+    try:
+        result["summary"] = await extract.summarise(client, {k: assessment[k] for k in ("verdict", "risk", "score", "red_flags", "positives")})
+    except Exception as error:
+        log.failure("AI summary", error)
+        result["summary"] = f"{assessment['verdict']}. {assessment['risk']} risk. Red flags: {len(assessment['red_flags'])}. See the details below."
     return result
 
 

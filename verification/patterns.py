@@ -70,11 +70,3 @@ async def analyse(client, text: str, context: dict) -> dict:
         log.failure("AI pattern analysis", error)
         return {"status": "unavailable", "indicators": [], "dropped": 0}
     return {"status": "completed", "indicators": indicators, "dropped": dropped}
-
-
-def escalate(result: dict, report: dict) -> None:
-    """Two or more strong indicators lift Low to Medium. AI alone never gives High."""
-    strong = [i for i in report["indicators"] if i["severity"] == "high" and i["confidence"] == "high"]
-    if len(strong) >= 2 and result["risk"] in ("Low", "Not enough information"):
-        result["risk"] = "Medium"
-        report["risk_note"] = "Risk raised to Medium because of two or more strong patterns in the message."

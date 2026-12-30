@@ -11,28 +11,15 @@ def indicator(category="payment", quote="remit the refundable equipment deposit"
     return {"category": category, "quote": quote, "severity": severity, "confidence": "high", "explanation": "x"}
 
 
-def run(monkeypatch, items, risk="Low"):
+def run(monkeypatch, items):
     async def fake(client, text, context):
         return json.dumps({"indicators": items})
     monkeypatch.setattr(patterns, "ask", fake)
-    report = asyncio.run(patterns.analyse(None, TEXT, {}))
-    result = {"risk": risk}
-    patterns.escalate(result, report)
-    return report, result["risk"]
-
-
-def test_professional_scam_is_raised(monkeypatch):
-    items = [indicator(), indicator("no_evaluation", "pleased to confirm your appointment")]
-    assert run(monkeypatch, items)[1] == "Medium"
-
-
-def test_one_indicator_or_legitimate_does_not_raise(monkeypatch):
-    assert run(monkeypatch, [indicator()])[1] == "Low"
-    assert run(monkeypatch, [])[1] == "Low"
+    return asyncio.run(patterns.analyse(None, TEXT, {}))
 
 
 def test_invented_quote_is_dropped(monkeypatch):
-    report, _ = run(monkeypatch, [indicator(quote="send your bank password")])
+    report = run(monkeypatch, [indicator(quote="send your bank password")])
     assert not report["indicators"] and report["dropped"] == 1
 
 
