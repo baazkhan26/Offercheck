@@ -63,3 +63,7 @@ Next: `python live_test_identity.py` (uses credits), then wait for the Phase 3 s
 ## V6 Phase 3: job vacancy verification
 `verification/vacancy.py`, `job_verification` in the reply, page section. Official careers portal only; no risk points.
 Tested with fake services only. Next: live check that Exa `includeDomains` returns portal vacancy pages. Wait for the next phase.
+
+## V6 Phase 4: recruiter and contact verification
+`verification/contacts.py`, `contact_verification` in the reply, page section. No risk points.
+Fake-service tests only. Next: live check of the on-site name and agency searches. Wait for the next phase.

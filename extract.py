@@ -16,6 +16,9 @@ class Facts(BaseModel):
     message_type: str | None = None
     role: str | None = None
     pay: str | None = None
+    recruiter_name: str | None = None
+    recruiter_designation: str | None = None
+    recruiter_company: str | None = None
     location: str | None = None
     department: str | None = None
     employment_type: str | None = None
@@ -32,6 +35,9 @@ promoting another brand's contest or programme, name the platform, not the brand
 message_type (one of: job offer, interview invite, competition or event, newsletter or promotion, other),
 role (the job title), pay,
 location (of the job), department,
+recruiter_name (the person who sent or signed the message), recruiter_designation,
+recruiter_company (the organisation that person says they work for; if a staffing agency writes
+for an employer, this is the agency and company_name is the employer),
 employment_type (internship, full-time, part-time or contract, only if stated),
 money_requested (exact phrase asking the applicant to pay a fee, deposit, training or kit),
 credentials_requested (exact phrase asking the applicant for an OTP, password or bank PIN),

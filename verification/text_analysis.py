@@ -53,6 +53,8 @@ async def analyse(client, text: str) -> ModuleResult:
 
     emails, links = extract.find_contacts(text)
     result.data = {"analysed": analysed,
+                   "recruiter": {"name": facts.recruiter_name, "designation": facts.recruiter_designation,
+                                 "affiliation": facts.recruiter_company},
                    "job": {"title": facts.role, "location": facts.location, "department": facts.department,
                            "employment_type": facts.employment_type, "compensation": facts.pay}, "emails": emails, "links": links,
                    "company": company_name(facts, emails),

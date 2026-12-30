@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import scoring
-from verification import base, company, domains, identity, links, log, recruiter, risk, text_analysis, vacancy
+from verification import base, company, contacts, domains, identity, links, log, recruiter, risk, text_analysis, vacancy
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = FastAPI(title="OfferCheck")
@@ -78,6 +78,17 @@ async def analyse(client, text):
     # added after scoring: a vacancy result never changes the risk level or the confidence
     status = {vacancy.STRONG: "passed", vacancy.PARTIAL: "failed", vacancy.CLOSED: "failed"}.get(job["status"], "could_not_check")
     result["checks"] = result["checks"] + [{"name": "Job vacancy", "status": status, "detail": job["detail"]}]
+    try:
+        people = await contacts.verify(client, text, message.data.get("recruiter", {}), emails, claimed,
+                                       reference, report.get("sender_domains", []))
+    except Exception as error:
+        log.failure("contact check", error)
+        people = {"status": contacts.UNAVAILABLE, "items": [], "inconsistencies": [],
+                  "checked_at": identity.now(), "note": contacts.NOTE}
+    result["contact_verification"] = people
+    status = {contacts.VERIFIED: "passed", contacts.MISMATCHED: "failed"}.get(people["status"], "could_not_check")
+    result["checks"] = result["checks"] + [{"name": "Recruiter and contacts", "status": status,
+                                            "detail": f"Result: {people['status']}."}]
     return result
 
 

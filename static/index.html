@@ -72,6 +72,7 @@ a{color:#2563a8;text-underline-offset:3px}
 <h2>Warning signs</h2>
 <ul id="signals"></ul>
 <section id="job" hidden></section>
+<section id="contacts" hidden></section>
 <div id="identity" hidden>
 <h2>Company identity</h2>
 <ul id="company"></ul>
@@ -130,6 +131,7 @@ function show(data) {
   }));
   showCompany(data.company_verification);
   showJob(data.job_verification);
+  showContacts(data.contact_verification);
   [...$("signals").children, ...$("company").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
   $("result").hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $("fill").style.width = Math.min(data.score, 100) + "%"));
@@ -145,6 +147,18 @@ function showJob(job) {
     rich(job.searched ? "Searched: " + job.portal : "No vacancy search was performed."));
   if (/^https?:\/\//i.test(job.vacancy_url || "")) $("job").append(link(job.vacancy_url, "View vacancy"));
   $("job").append(el("p", job.note));
+}
+const contactText = {verified: "Verified", mismatched: "Mismatched", unverified: "Unverified", missing: "Information missing", unavailable: "Verification unavailable"};
+function showContacts(c) {
+  $("contacts").hidden = !c;
+  if (!c) return;
+  $("contacts").replaceChildren(el("h2", "Recruiter and contacts: " + contactText[c.status]),
+    ...c.items.map(i => {
+      const p = el("p", i.field + (i.value ? " " + i.value : "") + ": " + contactText[i.status] + ". " + i.detail + " ");
+      if (/^https?:\/\//i.test(i.evidence_url || "")) p.append(link(i.evidence_url, "Evidence"));
+      return p;
+    }),
+    ...c.inconsistencies.map(t => el("p", t)), el("p", c.note));
 }
 const statusText = {verified: "Verified", mismatched: "Does not match", unknown: "Unknown", unavailable: "Could not check"};
 function showCompany(report) {
