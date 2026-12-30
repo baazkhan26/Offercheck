@@ -73,6 +73,7 @@ a{color:#2563a8;text-underline-offset:3px}
 <ul id="signals"></ul>
 <section id="job" hidden></section>
 <section id="contacts" hidden></section>
+<section id="patterns" hidden></section>
 <div id="identity" hidden>
 <h2>Company identity</h2>
 <ul id="company"></ul>
@@ -132,6 +133,7 @@ function show(data) {
   showCompany(data.company_verification);
   showJob(data.job_verification);
   showContacts(data.contact_verification);
+  showPatterns(data.pattern_analysis);
   [...$("signals").children, ...$("company").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
   $("result").hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $("fill").style.width = Math.min(data.score, 100) + "%"));
@@ -159,6 +161,14 @@ function showContacts(c) {
       return p;
     }),
     ...c.inconsistencies.map(t => el("p", t)), el("p", c.note));
+}
+function showPatterns(a) {
+  $("patterns").hidden = !a;
+  if (!a) return;
+  const none = a.status === "completed" ? "No suspicious patterns were identified. This does not mean the offer is safe." : "AI pattern analysis could not run.";
+  $("patterns").replaceChildren(el("h2", "AI pattern analysis"), ...(a.risk_note ? [el("p", a.risk_note)] : []),
+    ...(a.indicators.length ? a.indicators.flatMap(i => [el("h3", i.title + " (severity: " + i.severity + ", confidence: " + i.confidence + ")"),
+      el("p", i.explanation), el("blockquote", i.quote)]) : [el("p", none)]));
 }
 const statusText = {verified: "Verified", mismatched: "Does not match", unknown: "Unknown", unavailable: "Could not check"};
 function showCompany(report) {
@@ -192,7 +202,7 @@ $("go").onclick = async () => {
   $("result").hidden = true;
   $("status").textContent = "Reading the message, searching the web and checking company records. This can take up to a minute.";
   try {
-    const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(200000)});
+    const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(260000)});
     if (response.status === 422) { $("status").textContent = "The message must be 30 to 5,000 characters."; return; }
     if (!response.ok) throw new Error();
     show(await response.json());

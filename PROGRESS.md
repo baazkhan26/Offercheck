@@ -67,3 +67,7 @@ Tested with fake services only. Next: live check that Exa `includeDomains` retur
 ## V6 Phase 4: recruiter and contact verification
 `verification/contacts.py`, `contact_verification` in the reply, page section. No risk points.
 Fake-service tests only. Next: live check of the on-site name and agency searches. Wait for the next phase.
+
+## V6 Phase 5: AI scam pattern analysis
+`verification/patterns.py`, `pattern_analysis` in the reply. Two high/high indicators lift Low to Medium; points unchanged.
+AI judgement is untested: run `python live_test_patterns.py`. Wait for the next phase.
