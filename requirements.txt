@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 httpx
+mcp>=1.10,<2
 python-dotenv
 pydantic
 pytest

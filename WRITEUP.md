@@ -4,4 +4,4 @@
 
 **What it does.** Paste a message and get a risk level, the warning signs, source links and an honest list of checks, including any that could not run.
 
-**How.** Gemini reads the message. The Produck router chains Exa search, Firecrawl page reading and GLEIF company records. Transparent rules, not the AI, set the score. A failed service never breaks the result.
+**How.** Gemini reads the message. Through Produck's MCP server, the app chains Exa search, Firecrawl page reading and GLEIF company records. Transparent rules, not the AI, set the score. A failed service never breaks the result.

@@ -10,7 +10,7 @@ Open http://127.0.0.1:8000. Tests: `python -m pytest -q`.
 
 ## How it works
 1. Gemini extracts facts from the message.
-2. Through the Produck router:
+2. Through Produck's MCP server (`execute` tool, running `produck.call`):
 
 | Job | Route |
 |---|---|
