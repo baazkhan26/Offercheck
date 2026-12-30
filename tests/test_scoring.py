@@ -1,17 +1,16 @@
+import pytest
 from fastapi.testclient import TestClient
 
 import extract
 import main
 import produck
+import rules
 import scoring
 
 
 def test_levels():
-    assert scoring.risk_level(0, True) == "Low"
-    assert scoring.risk_level(20, True) == "Medium"
-    assert scoring.risk_level(50, False) == "High"
-    assert scoring.risk_level(0, False) == "Not enough information"
-    assert scoring.risk_level(10, True, message_analysed=False) == "Not enough information"
+    assert [scoring.risk_level(n) for n in (0, 20, 50)] == ["Low", "Medium", "High"]
+    assert scoring.confidence(False, True, 0) == "Limited"
 
 
 def test_matching():
@@ -38,7 +37,7 @@ def test_failed_services_do_not_crash(monkeypatch):
     monkeypatch.setattr(produck, "call", broken)
     client = TestClient(main.app)
     data = client.post("/api/check", json={"text": "Nimbus Kite Labs: pay Rs 999 to hr@gmail.com"}).json()
-    assert data["risk"] == "High" and data["score"] == 65
+    assert data["risk"] == "High" and data["score"] == 65 and data["confidence"] == "Limited"
     assert any(c["status"] == "could_not_check" for c in data["checks"])
     assert client.post("/api/check", json={"text": "short"}).status_code == 422
 
@@ -51,3 +50,19 @@ def test_page_is_served():
 def test_bad_input():
     assert scoring.domain_of("http://[abc") == ""
     assert TestClient(main.app).post("/api/check", json={"text": " " * 40}).status_code == 422
+
+
+SCENARIOS = [
+    ("Pay a registration fee of Rs 500 to confirm your internship seat.", {"money"}),
+    ("Kindly share the OTP you received so we can verify your application.", {"credentials"}),
+    ("Earn Rs 3000 per day. Just like YouTube videos. Message us on Telegram.", {"task_scam", "chat_app"}),
+    ("You are directly selected. Confirm within 2 hours at bit.ly/abc123.", {"no_interview", "urgency", "short_link"}),
+    ("We never ask for any fee or deposit. Your interview is on Monday.", set()),
+    ("No registration fee is required. Please do not share your password with anyone.", set()),
+    ("Thank you for applying. We would like to schedule an interview next week.", set()),
+]
+
+
+@pytest.mark.parametrize("text,expected", SCENARIOS)
+def test_scenarios(text, expected):
+    assert set(rules.scan(text)) == expected

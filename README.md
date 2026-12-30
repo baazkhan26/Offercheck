@@ -18,7 +18,7 @@ Open http://127.0.0.1:8000. Tests: `python -m pytest -q`.
 | Read the website | `firecrawl:post:/scrape` |
 | Company record | `gleif:get:/lei-records` |
 
-3. Fixed Python rules score the findings: payment request 50, OTP/password/PIN 50, domain mismatch 20, scam report 20, free email 15, no interview 15, urgency 10. Low is under 20, Medium 20 to 49, High 50 or more.
+3. Fixed Python rules score the findings: payment request 50, OTP/password/PIN 50, domain mismatch 20, scam report 20, free email 15, no interview 15, urgency 10, task-for-money 40, chat app 15, short link 15. Pattern rules back up Gemini if it fails. Each result also shows how much evidence is behind it. Low is under 20, Medium 20 to 49, High 50 or more.
 4. Gemini summarises only those findings.
 
 CompanyEnrich needed its own provider key, so company records come from GLEIF.

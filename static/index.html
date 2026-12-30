@@ -105,7 +105,8 @@ function rich(text) {
 function show(data) {
   $("result").dataset.risk = data.risk;
   $("risk").textContent = data.risk === "Not enough information" ? data.risk : data.risk + " risk";
-  $("score").textContent = "Score " + data.score + ". Medium starts at 20, High at 50.";
+  $("score").textContent = "Score " + data.score + ". Medium starts at 20, High at 50. Evidence: " + data.confidence.toLowerCase() + "." +
+    (data.confidence === "Good" ? "" : " Some checks could not run, so verify this yourself.");
   $("empty").hidden = true;
   $("fill").style.width = "0";
   $("summary").textContent = data.summary;

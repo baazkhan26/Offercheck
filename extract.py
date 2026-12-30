@@ -1,4 +1,5 @@
 """Gemini calls: pull facts from the message, then explain the findings."""
+import asyncio
 import json
 import os
 import re
@@ -32,14 +33,22 @@ A statement such as "we never ask for fees" is NOT a request."""
 
 
 async def _generate(client: httpx.AsyncClient, prompt: str, as_json: bool) -> str:
-    model = os.getenv("GEMINI_MODEL", "")
+    first = os.getenv("GEMINI_MODEL", "")
+    second = os.getenv("GEMINI_FALLBACK_MODEL") or first
     body = {"contents": [{"parts": [{"text": prompt}]}]}
     if as_json:
         body["generationConfig"] = {"responseMimeType": "application/json"}
-    response = await client.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        json=body, headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY", "")})
-    response.raise_for_status()
+    for attempt, model in enumerate((first, second)):
+        try:
+            response = await client.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                json=body, headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY", "")})
+            response.raise_for_status()
+            break
+        except httpx.HTTPError:
+            if attempt:
+                raise
+            await asyncio.sleep(2)
     parts = response.json()["candidates"][0]["content"]["parts"]
     return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
 

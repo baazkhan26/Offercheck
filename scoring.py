@@ -3,7 +3,8 @@ import re
 from urllib.parse import urlparse
 
 POINTS = {"money": 50, "credentials": 50, "free_email": 15, "domain": 20,
-          "urgency": 10, "no_interview": 15, "scam_report": 20}
+          "urgency": 10, "no_interview": 15, "scam_report": 20,
+          "chat_app": 15, "task_scam": 40, "short_link": 15}
 FREE = {"gmail.com", "googlemail.com", "yahoo.com", "yahoo.in", "yahoo.co.in",
         "outlook.com", "hotmail.com", "live.com"}
 SUFFIXES = {"pvt", "private", "ltd", "limited", "inc", "llc", "llp", "corp",
@@ -17,14 +18,15 @@ def score(signals: set[str]) -> int:
     return sum(POINTS[s] for s in signals)
 
 
-def risk_level(points: int, has_company: bool, message_analysed: bool = True) -> str:
-    if points >= 50:
-        return "High"
-    if points >= 20:
-        return "Medium"
-    if not message_analysed or (not has_company and points == 0):
-        return "Not enough information"
-    return "Low"
+def risk_level(points: int) -> str:
+    return "High" if points >= 50 else "Medium" if points >= 20 else "Low"
+
+
+def confidence(has_company: bool, ai_read: bool, checks_run: int) -> str:
+    """How much evidence is behind the level, out of the three company checks."""
+    if has_company and ai_read and checks_run == 3:
+        return "Good"
+    return "Partial" if has_company and checks_run else "Limited"
 
 
 def domain_of(value: str) -> str:

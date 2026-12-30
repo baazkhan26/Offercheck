@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import produck
+import rules
 import scoring
 
 load_dotenv(Path(__file__).with_name(".env"))
@@ -19,6 +20,17 @@ app = FastAPI(title="OfferCheck")
 class Offer(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     text: str = Field(min_length=30, max_length=5000)
+
+
+RULE_TEXT = {
+    "money": ("Asks you to pay money", "Genuine employers do not usually charge applicants."),
+    "credentials": ("Asks for OTP, password or PIN", "Never share these with anyone."),
+    "urgency": ("Pressure to act immediately", "Urgency is used to stop you from verifying."),
+    "no_interview": ("Selected without applying or interview", "Real hiring normally involves some assessment."),
+    "chat_app": ("Moves you to a chat app", "Check the recruiter through the company website."),
+    "task_scam": ("Offers money for simple online tasks", "This is a common pattern in job fraud."),
+    "short_link": ("Uses a shortened link", "It hides where you will end up."),
+}
 
 
 def check(name, status, detail):
@@ -94,7 +106,7 @@ async def analyse(client, text):
         checks.append(check("Message analysis", "passed", "The message was read."))
     except Exception as error:  # Gemini down or bad reply; the offer is never logged
         facts, analysed = extract.Facts(), False
-        checks.append(check("Message analysis", "could_not_check", f"AI extraction failed: {type(error).__name__}"))
+        checks.append(check("Message analysis", "could_not_check", f"AI reading failed ({type(error).__name__}), so backup pattern rules were used."))
 
     for key, value, title, detail in [
         ("money", facts.money_requested, "Asks you to pay money", "Genuine employers do not usually charge applicants."),
@@ -105,12 +117,19 @@ async def analyse(client, text):
         if value:
             found[key] = signal(title, f"Message says: “{value[:200]}”. {detail}")
 
+    for key, sentence in rules.scan(text).items():
+        title, detail = RULE_TEXT[key]
+        found.setdefault(key, signal(title, f"Message says: “{sentence}”. {detail}"))
+
     emails, links = extract.find_contacts(text)
     free = [e for e in emails if scoring.domain_of(e) in scoring.FREE]
     if free:
         found["free_email"] = signal("Uses a free email service", f"{free[0]} is not a company address.")
 
     company = (facts.company_name or "").strip()[:100]
+    if not company:  # fall back to a company email address
+        own = [e for e in emails if scoring.domain_of(e) not in scoring.FREE]
+        company = scoring.domain_of(own[0]).split(".")[0] if own else ""
     official = None
     if company:
         (official, site_check), (report, report_check), record_check = await asyncio.gather(
@@ -134,8 +153,11 @@ async def analyse(client, text):
                             "Needs both a company website and a company email or link."))
 
     points = scoring.score(set(found))
-    risk = scoring.risk_level(points, bool(company), analysed)
-    result = {"risk": risk, "score": points, "summary": "",
+    risk = scoring.risk_level(points)
+    ran = sum(c["status"] != "could_not_check" for c in checks
+              if c["name"] in ("Official website", "Scam reports", "Company record (GLEIF)"))
+    sure = scoring.confidence(bool(company), analysed, ran)
+    result = {"risk": risk, "confidence": sure, "score": points, "summary": "",
               "signals": list(found.values()), "checks": checks}
     try:
         result["summary"] = await extract.summarise(client, result)
