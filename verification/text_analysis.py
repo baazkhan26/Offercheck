@@ -52,7 +52,9 @@ async def analyse(client, text: str) -> ModuleResult:
         result.signals.setdefault(key, _quoted(key, sentence))
 
     emails, links = extract.find_contacts(text)
-    result.data = {"analysed": analysed, "emails": emails, "links": links,
+    result.data = {"analysed": analysed,
+                   "job": {"title": facts.role, "location": facts.location, "department": facts.department,
+                           "employment_type": facts.employment_type, "compensation": facts.pay}, "emails": emails, "links": links,
                    "company": company_name(facts, emails),
                    "company_from_ai": bool((facts.company_name or "").strip())}
     return result

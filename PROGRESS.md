@@ -59,3 +59,7 @@ Done. New: verification/domains.py, identity.py, registry.json, tests/test_ident
 2. Firecrawl's markdown of a Wikipedia infobox matches INFOBOX_SITE in verification/company.py (expects `Website | ...url`).
 If either fails, unlisted companies show "unknown" rather than "verified".
 Next: `python live_test_identity.py` (uses credits), then wait for the Phase 3 specification.
+
+## V6 Phase 3: job vacancy verification
+`verification/vacancy.py`, `job_verification` in the reply, page section. Official careers portal only; no risk points.
+Tested with fake services only. Next: live check that Exa `includeDomains` returns portal vacancy pages. Wait for the next phase.

@@ -16,6 +16,9 @@ class Facts(BaseModel):
     message_type: str | None = None
     role: str | None = None
     pay: str | None = None
+    location: str | None = None
+    department: str | None = None
+    employment_type: str | None = None
     money_requested: str | None = None
     credentials_requested: str | None = None
     selected_without_interview: str | None = None
@@ -27,7 +30,9 @@ Reply with one JSON object with these keys, using null when absent:
 company_name (the organisation that sent the message or is hiring; if a platform is
 promoting another brand's contest or programme, name the platform, not the brand),
 message_type (one of: job offer, interview invite, competition or event, newsletter or promotion, other),
-role, pay,
+role (the job title), pay,
+location (of the job), department,
+employment_type (internship, full-time, part-time or contract, only if stated),
 money_requested (exact phrase asking the applicant to pay a fee, deposit, training or kit),
 credentials_requested (exact phrase asking the applicant for an OTP, password or bank PIN),
 selected_without_interview (exact phrase saying they are selected with no application or interview).

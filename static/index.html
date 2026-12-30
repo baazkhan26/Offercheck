@@ -71,6 +71,7 @@ a{color:#2563a8;text-underline-offset:3px}
 <p id="summary"></p>
 <h2>Warning signs</h2>
 <ul id="signals"></ul>
+<section id="job" hidden></section>
 <div id="identity" hidden>
 <h2>Company identity</h2>
 <ul id="company"></ul>
@@ -128,10 +129,22 @@ function show(data) {
     return li;
   }));
   showCompany(data.company_verification);
+  showJob(data.job_verification);
   [...$("signals").children, ...$("company").children, ...$("checks").children].forEach((li, i) => li.style.setProperty("--i", i));
   $("result").hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $("fill").style.width = Math.min(data.score, 100) + "%"));
   if (innerWidth < 832) $("result").scrollIntoView();
+}
+const jobText = {strong_match: "Strong match found", partial_match: "Partial match found", not_found: "No matching vacancy found", closed: "Vacancy expired or closed", unavailable: "Verification unavailable"};
+function showJob(job) {
+  $("job").hidden = !job;
+  if (!job) return;
+  $("job").replaceChildren(el("h2", "Job vacancy: " + jobText[job.status]), rich(job.detail),
+    ...Object.entries(job.extracted).filter(e => e[1]).map(([k, v]) => el("p", k.replace("_", " ") + ": " + v)),
+    ...job.comparison.map(r => el("p", "Compared " + r.field.replace("_", " ") + ": " + r.result.replace("_", " ") + (r.official ? " (official: " + r.official + ")" : ""))),
+    rich(job.searched ? "Searched: " + job.portal : "No vacancy search was performed."));
+  if (/^https?:\/\//i.test(job.vacancy_url || "")) $("job").append(link(job.vacancy_url, "View vacancy"));
+  $("job").append(el("p", job.note));
 }
 const statusText = {verified: "Verified", mismatched: "Does not match", unknown: "Unknown", unavailable: "Could not check"};
 function showCompany(report) {
@@ -165,7 +178,7 @@ $("go").onclick = async () => {
   $("result").hidden = true;
   $("status").textContent = "Reading the message, searching the web and checking company records. This can take up to a minute.";
   try {
-    const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(150000)});
+    const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(200000)});
     if (response.status === 422) { $("status").textContent = "The message must be 30 to 5,000 characters."; return; }
     if (!response.ok) throw new Error();
     show(await response.json());
