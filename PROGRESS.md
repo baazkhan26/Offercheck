@@ -45,3 +45,9 @@ Next: run both samples live in the browser (uvicorn main:app), report results. T
 
 ## Phase 4
 UI redesign, input error fixes, README.md, WRITEUP.md. Next: live retest, push to public GitHub, record demo.
+
+## V6 Phase 1 (audit and foundation)
+Done. Checks moved into `verification/` (see AUDIT.md). The app calls Produck through MCP (`produck.py`), not REST.
+25 tests pass with fake services; same responses as V5 in 4,000 fake scenarios. NOT run live.
+Run: `python -m uvicorn main:app`. Tests: `python -m pytest -q`.
+Next: run `python live_test.py`, then wait for the V6 Phase 2 specification. Known bugs are listed in AUDIT.md.

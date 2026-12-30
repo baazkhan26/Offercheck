@@ -23,6 +23,9 @@ Open http://127.0.0.1:8000. Tests: `python -m pytest -q`.
 
 CompanyEnrich needed its own provider key, so company records come from GLEIF.
 
+## Code layout
+`main.py` runs the steps. Each kind of check is its own module in `verification/`. Points are in `scoring.py`. See `AUDIT.md`.
+
 ## Limits
 - This is not proof. A careful scam can score Low.
 - Warnings about impostors can raise the score of a real company.
