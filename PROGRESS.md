@@ -29,5 +29,12 @@
     python test_services.py call body_read.json
     python test_services.py call body_company.json
 
+## Phase 2 (backend)
+Written: produck.py, extract.py, scoring.py, main.py, tests/, live_test.py.
+Unit tests pass with fake services. NOT yet run against live Produck or Gemini.
+
 ## Next step
-Ready for Phase 2 (FastAPI backend + Gemini extraction/explanation + web UI) upon approval.
+    pip install -r requirements.txt
+    python -m pytest -q
+    python live_test.py
+Report both JSON results. Do not start phase 3 without approval.
