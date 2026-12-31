@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import scoring
-from verification import base, company, contacts, domains, engine, identity, links, log, patterns, recruiter, risk, text_analysis, urls, vacancy
+from verification import base, company, contacts, domains, engine, evidence, identity, links, log, patterns, recruiter, risk, text_analysis, urls, vacancy
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = FastAPI(title="OfferCheck")
@@ -94,10 +94,12 @@ async def analyse(client, text):
     result["checks"] = result["checks"] + [{"name": "Recruiter and contacts", "status": status,
                                             "detail": f"Result: {people['status']}."}]
     assessment = engine.assess(result, signals, bool(message.data.get("analysed")))
+    assessment.update(evidence.assess(text, result))
     result["assessment"] = assessment
     result.update({k: assessment[k] for k in ("risk", "score", "confidence_score")})
     try:
-        result["summary"] = await extract.summarise(client, {k: assessment[k] for k in ("verdict", "risk", "score", "red_flags", "positives")})
+        result["summary"] = await extract.summarise(client, {k: assessment[k] for k in ("verdict", "risk", "score", "red_flags", "positives",
+                                                                       "authenticity_confidence", "missing_information", "limited_warning")})
     except Exception as error:
         log.failure("AI summary", error)
         result["summary"] = f"{assessment['verdict']}. {assessment['risk']} risk. Red flags: {len(assessment['red_flags'])}. See the details below."

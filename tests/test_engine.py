@@ -7,7 +7,8 @@ def build(fired=(), indicators=(), job="unavailable", sender="unknown"):
                                        "official_website": item, "careers_portal": item},
               "job_verification": {"status": job, "detail": "", "vacancy_url": None, "comparison": [],
                                    "extracted": {"compensation": None}, "checked_at": "t"},
-              "contact_verification": {"status": "unverified", "items": [], "checked_at": "t"},
+              "contact_verification": {"status": "unverified", "items": [{"field": "email", "value": "a", "status": sender, "evidence_url": None,
+                                                            "detail": ""}] if sender == "verified" else [], "checked_at": "t"},
               "pattern_analysis": {"status": "completed", "indicators": list(indicators)},
               "url_analysis": {"urls": []}, "checks": []}
     signals = {k: {"title": k, "detail": k, "source_url": None} for k in fired}

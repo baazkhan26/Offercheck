@@ -79,3 +79,6 @@ Threat intelligence and domain registration are stubs returning unavailable: dis
 ## V6 Phase 7: risk engine and dashboard
 `verification/engine.py` now sets risk (Low/Moderate/High/Critical), score, verdict and confidence_score.
 Fake-service tests only. No phase has had a live run yet.
+
+## V6 Phase 9: evidence-aware detection
+`verification/evidence.py`, four states, authenticity_confidence, limited warning. Regression offers in evaluation/regression.json are STAND-INS; get the user's five.

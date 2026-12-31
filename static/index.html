@@ -115,8 +115,8 @@ function rich(text) {
 function show(data) {
   $("result").dataset.risk = data.risk;
   const d = data.assessment;
-  $("risk").textContent = d.verdict + " · " + data.risk + " risk";
-  $("score").textContent = "Risk score " + d.score + " of 100. Confidence " + d.confidence_score + " of 100 (how much could be checked).";
+  $("risk").textContent = d.verdict + " · " + (d.verdict === "Unverified" && !d.red_flags.length ? "no warning signs found, not confirmed genuine" : data.risk + " risk");
+  $("score").textContent = "Fraud risk score " + d.score + " of 100. Authenticity confidence " + d.authenticity_confidence + " of 100. Check coverage " + d.confidence_score + " of 100.";
   showDashboard(d);
   $("empty").hidden = true;
   $("fill").style.width = "0";
@@ -188,10 +188,13 @@ function showUrls(a) {
 function showDashboard(d) {
   const block = (title, lines) => [el("h3", title), ...(lines.length ? lines : ["None."]).map(t => el("p", t))];
   $("dash").replaceChildren(
-    ...block("Verification", Object.entries(d.modules).map(([k, v]) => k + ": " + v.replaceAll("_", " "))),
+    ...(d.limited_warning ? [el("p", d.limited_warning)] : []),
+    ...block("Verification", Object.entries(d.states).map(([k, v]) => k + ": " + v)),
+    ...block("Would improve verification", d.missing_information),
+    ...block("Context observations (no risk added)", d.observations),
     ...block("Compensation", [d.compensation]),
     ...block("Positive indicators", d.positives),
-    ...block("Missing information (not counted as risk)", d.missing),
+    ...block("Not checked (not counted as risk)", d.missing),
     el("h3", "Evidence sources"),
     ...d.evidence.filter(e => /^https?:\/\//i.test(e.url || "")).map(e => {
       const p = el("p");

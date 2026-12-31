@@ -1,12 +1,14 @@
 """One evidence-based assessment from all modules. Each kind of concern is counted once."""
 import scoring
 
+from .evidence import sender_state
 from .identity import now
 
 AI_FAMILY = {"payment": "payment", "early_sensitive_data": "sensitive_data", "no_evaluation": "selection",
              "process_contradiction": "selection", "unrealistic_pay": "pay", "unusual_promise": "pay",
              "manipulative_urgency": "urgency", "vague_terms": "description",
-             "inconsistent_description": "description", "unusual_onboarding": "onboarding"}
+             "inconsistent_description": "description", "unclear_process": "description",
+             "unsupported_selection": "selection", "unusual_onboarding": "onboarding"}
 SIGNAL_FAMILY = {"money": "payment", "credentials": "sensitive_data", "no_interview": "selection",
                  "task_scam": "pay", "free_email": "sender", "domain": "sender", "short_link": "link",
                  "chat_app": "chat", "scam_report": "report"}
@@ -44,6 +46,8 @@ def assess(result: dict, fired: dict, analysed: bool) -> dict:
     if job["status"] in ("closed", "partial_match"):
         add("vacancy", 15, "Offer conflicts with the official vacancy", job["detail"], job["vacancy_url"])
     for i in ai["indicators"]:
+        if i["category"] not in AI_FAMILY:  # context only: never adds risk
+            continue
         points = {"high": 25, "medium": 15, "low": 5}[i["severity"]] * {"high": 1, "medium": .7, "low": .4}[i["confidence"]]
         add(AI_FAMILY[i["category"]], round(points), i["title"],
             f"{i['explanation']} Message says: “{i['quote']}”", independent=False)
@@ -60,7 +64,7 @@ def assess(result: dict, fired: dict, analysed: bool) -> dict:
     if not firm:
         score = min(score, AI_ONLY_CAP)
 
-    sender = company["status"]
+    sender = {"VERIFIED": "verified", "FAILED": "mismatched"}.get(sender_state(result), "unknown")
     recruiter_named = any(i["field"] == "recruiter name" and i["status"] == "verified" for i in people["items"])
     positives = [text for ok, text in (
         (company["existence"]["status"] == "verified", "The company is documented. This alone does not make the offer genuine."),
@@ -102,6 +106,7 @@ def assess(result: dict, fired: dict, analysed: bool) -> dict:
                "Sender domain": sender,
                "URL security": next((v for v in ("malicious", "suspicious", "unknown", "safe_indicator")
                                      if any(u["verdict"] == v for u in links)), "no links")}
-    return {"verdict": verdict, "risk": level(score), "score": score, "confidence_score": confidence,
+    observations = [f"{i['title']}: {i['explanation']}" for i in ai["indicators"] if i["category"] not in AI_FAMILY]
+    return {"observations": observations, "verdict": verdict, "risk": level(score), "score": score, "confidence_score": confidence,
             "modules": modules, "compensation": pay, "red_flags": flags, "positives": positives,
             "missing": missing, "evidence": unique, "assessed_at": now()}

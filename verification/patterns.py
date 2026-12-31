@@ -18,6 +18,10 @@ CATEGORIES = {
     "unusual_onboarding": "Unusual onboarding requirement",
     "process_contradiction": "Selection process contradicts the position",
     "manipulative_urgency": "Pressure or artificial deadline",
+    "generic_language": "Generic recruitment wording",
+    "unsupported_selection": "Shortlisting or selection with no stated basis",
+    "missing_reference": "No application or job reference",
+    "unclear_process": "Unclear recruitment procedure",
 }
 LEVELS = ("low", "medium", "high")
 
@@ -27,6 +31,8 @@ Judge what is being asked and promised, in context. Do not judge by keywords, gr
 polish: professional writing can be fraudulent and poor writing can be legitimate. A warning such
 as "we never charge fees" is not a demand. Normal deadlines, background checks and document
 collection after a signed offer are not indicators. It is correct to return an empty list.
+Always review the message itself, even if nothing could be checked externally. generic_language and
+missing_reference are common in genuine messages: report them as low severity context only.
 <context> holds results of earlier checks; use it only to weigh indicators, never as quotes.
 Reply with JSON: {"indicators": [{"category": one of %s,
 "severity": "low"|"medium"|"high", "confidence": "low"|"medium"|"high",
