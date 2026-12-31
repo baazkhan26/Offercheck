@@ -15,7 +15,7 @@ FLAGS = {"money": "Asks you to pay money", "credentials": "Asks for an OTP, pass
          "no_interview": "Selected without an interview", "task_scam": "Promises pay for simple tasks",
          "free_email": "Uses a free email address", "chat_app": "Moves you to a chat app",
          "short_link": "Uses a shortened link"}
-STEPS = [("domain", "Company domain age and reputation", "Produck: exa:post:/search"),
+STEPS = [("domain", "Company domain verification", "Company list, then Produck lookup"),
          ("email", "Recruiter email type", "Local check"),
          ("phone", "Phone number lookup", "Produck: exa:post:/search"),
          ("text", "Red flags in the text", "Local rules"),
@@ -37,18 +37,27 @@ def known(email: str) -> bool:
 
 
 async def domain_step(client, text):
+    """Is each domain the company's own? Ownership only, no reputation search."""
     emails, links = extract.find_contacts(text)
-    hosts = dict.fromkeys(scoring.domain_of(x if "@" in x or "://" in x else f"https://{x}") for x in emails + links)
-    own = [h for h in hosts if h and h not in scoring.FREE]
+    hosts = dict.fromkeys(domains.host_of(x) for x in emails + links)
+    own = [h for h in hosts if h and scoring.domain_of(f"https://{h}") not in scoring.FREE]
     if not own:
         return UNCLEAR, "No company domain in the message.", None
-    if all(known(f"x@{h}") for h in own):
-        return UNCLEAR, f"{own[0]} is on our company list. Domain age is not checked (no route connected).", None
-    for host in [h for h in own if not known(f"x@{h}")][:2]:
-        url = await reports(client, host)
-        if url:
-            return FAIL, f"A public page mentions {host} with scam wording.", url
-    return UNCLEAR, "No scam report found, which does not show it is safe. Domain age is not checked.", None
+    for host, why in domains.lookalikes(own, [], "", set()).items():
+        return FAIL, f"{host}: lookalike domain, it {why}.", None
+    unknown = [h for h in own if not known(f"x@{h}")]
+    if not unknown:
+        return PASS, f"{own[0]} is a confirmed company domain on our list.", None
+    name = (await extract.extract_facts(client, text)).company_name
+    if not name:
+        return UNCLEAR, "No company name found to check the domain against.", None
+    official = (await company.website(client, name))[0]
+    if official["status"] != "verified" or not official.get("url"):
+        return UNCLEAR, f"Could not confirm the official website of {name}.", None
+    expected = scoring.domain_of(official["url"])
+    if all(scoring.domain_of(f"https://{h}") == expected for h in unknown):
+        return PASS, f"Matches the official website of {name} ({expected}).", official["url"]
+    return FAIL, f"{unknown[0]} is not {name}'s official domain ({expected}). Agencies may use their own.", official["url"]
 
 
 async def email_step(client, text):

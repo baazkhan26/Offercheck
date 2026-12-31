@@ -24,3 +24,23 @@ def test_stream_with_services_down(monkeypatch, text, label):
     assert events[-1]["label"] == label
     phone = [e for e in events if e.get("id") == "phone"][-1]
     assert phone["state"] == "unclear" and "offline" in phone["reason"]
+
+
+@pytest.mark.parametrize("address,state", [("hr@infosys.com", "pass"), ("hr@infosys-careers.com", "fail"),
+                                           ("hr@gmail.com", "unclear")])
+def test_domain_row_verifies_without_reputation_search(monkeypatch, address, state):
+    searched = []
+
+    async def record(client, route_id, body=None, query=None):
+        searched.append(str(body))
+        raise produck.ProduckError("offline")
+
+    async def down(*args, **kwargs):
+        raise produck.ProduckError("offline")
+
+    monkeypatch.setattr(extract, "_generate", down)
+    monkeypatch.setattr(produck, "call", record)
+    reply = TestClient(main.app).post("/api/check/stream", json={"text": f"Your interview is next week. Reply to {address}"})
+    events = [json.loads(x) for x in reply.text.splitlines()]
+    assert [e for e in events if e.get("id") == "domain"][-1]["state"] == state
+    assert not any('" scam fraud complaint' in q and address.split("@")[1] in q for q in searched)
