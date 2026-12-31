@@ -82,3 +82,6 @@ Fake-service tests only. No phase has had a live run yet.
 
 ## V6 Phase 9: evidence-aware detection
 `verification/evidence.py`, four states, authenticity_confidence, limited warning. Regression offers in evaluation/regression.json are STAND-INS; get the user's five.
+
+## V6 Phase 10: live check timeline
+`verification/timeline.py`, POST /api/check/stream (NDJSON). Domain age has no Produck route. Not run live or viewed in a browser.

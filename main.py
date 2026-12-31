@@ -4,13 +4,14 @@ from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
+from fastapi.responses import StreamingResponse
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 import extract
 import scoring
-from verification import base, company, contacts, domains, engine, evidence, identity, links, log, patterns, recruiter, risk, text_analysis, urls, vacancy
+from verification import base, company, contacts, domains, engine, evidence, identity, links, log, patterns, recruiter, risk, text_analysis, timeline, urls, vacancy
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = FastAPI(title="OfferCheck")
@@ -110,6 +111,15 @@ async def analyse(client, text):
 async def api_check(offer: Offer):
     async with httpx.AsyncClient(timeout=30) as client:
         return await analyse(client, offer.text)
+
+
+@app.post("/api/check/stream")
+async def api_check_stream(offer: Offer):
+    async def events():
+        async with httpx.AsyncClient(timeout=30) as client:
+            async for event in timeline.run(client, offer.text, analyse):
+                yield event
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 static = Path(__file__).with_name("static")

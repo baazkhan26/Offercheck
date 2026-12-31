@@ -48,6 +48,11 @@ li p{color:var(--soft)}
 a{color:#2563a8;text-underline-offset:3px}
 .note{margin-top:3rem;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+.step,.final{border-left:6px solid #aaa;border-radius:6px;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere}
+.step b{float:right}.step small{display:block;opacity:.7}.step p{margin:4px 0 0}
+.pass{border-color:#2e7d46}.fail{border-color:#b42f24}.unclear{border-color:#c98a0b}.final{border-color:currentColor}
+.running b::after{content:"";display:inline-block;width:14px;height:14px;border:2px solid #aaa;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -58,8 +63,9 @@ a{color:#2563a8;text-underline-offset:3px}
 <div id="form">
 <label for="text">Paste the message you received</label>
 <div class="box"><textarea id="text" maxlength="5000" placeholder="Include any email addresses and links"></textarea></div>
-<div class="row"><button type="button" id="scam">Try a suspicious sample</button><button type="button" id="ok">Try an ordinary sample</button></div>
+<div class="row"><button type="button" id="scam">Sample scam offer</button><button type="button" id="ok">Sample real-style offer</button></div>
 <button type="button" id="go">Check offer</button>
+<div id="timeline" aria-live="polite"></div>
 <p id="status" role="status"></p>
 </div>
 <div>
@@ -90,8 +96,8 @@ a{color:#2563a8;text-underline-offset:3px}
 <script>
 const $ = id => document.getElementById(id);
 const samples = {
-  scam: "Congratulations! You are selected at Zentrovia Softworks without interview. Pay Rs 2,499 training fee today or lose the seat. Reply to zentrovia.hr@gmail.com",
-  ok: "Hello, thank you for applying to Marigold Byte Labs. We would like to schedule an interview for the intern role next week. Please reply with a time that suits you."
+  scam: "Congratulations! You are selected at Zentrovia Softworks without interview. Pay Rs 2,499 registration fee today or lose the seat. Reply to zentrovia.hr@gmail.com",
+  ok: "Infosys recruitment: thank you for applying. Your interview for the Systems Engineer role is scheduled next week. Please reply with a suitable time to sample.recruiter@infosys.com"
 };
 const labels = {passed: "Passed", failed: "Failed", could_not_check: "Could not check"};
 
@@ -225,7 +231,36 @@ function showCompany(report) {
     ...report.email_domains.map(d => row("Email domain " + d.domain + ": " + statusText[d.status], "Listed by the source linked.", [d.evidence_url])),
     ...report.sender_domains.map(d => row(d.domain + ": " + statusText[d.status], d.reason, [])));
 }
-for (const id of ["scam", "ok"]) $(id).onclick = () => { $("text").value = samples[id]; $("result").hidden = true; $("empty").hidden = false; $("status").textContent = ""; };
+const marks = {pending: "Pending", running: "", pass: "✓ Pass", fail: "✗ Fail", unclear: "! Unclear"};
+function onEvent(e) {
+  if (e.type === "steps") {
+    $("timeline").replaceChildren(...e.steps.map(s => {
+      const row = el("div");
+      row.id = "step-" + s.id;
+      row.className = "step pending";
+      row.append(el("b", "Pending"), el("strong", s.title), el("small", s.via), el("p"));
+      return row;
+    }));
+  } else if (e.type === "row") {
+    const row = $("step-" + e.id);
+    row.className = "step " + e.state;
+    row.querySelector("b").textContent = marks[e.state];
+    row.querySelector("p").textContent = e.reason;
+    if (/^https?:\/\//i.test(e.url || "")) row.querySelector("p").append(" ", link(e.url, "Source"));
+  } else {
+    const box = el("div");
+    box.className = "final";
+    box.append(el("h2", e.label), ...(e.reasons.length ? e.reasons.map(r => el("p", "• " + r)) : [el("p", "No check failed. This is not proof: confirm through the company’s official website.")]));
+    $("timeline").append(box);
+    if (e.result) {
+      const more = el("button", "Show full evidence");
+      more.type = "button";
+      more.onclick = () => { show(e.result); $("result").hidden = false; more.remove(); $("result").scrollIntoView(); };
+      box.append(more);
+    }
+  }
+}
+for (const id of ["scam", "ok"]) $(id).onclick = () => { $("text").value = samples[id]; $("result").hidden = true; $("empty").hidden = false; $("status").textContent = ""; $("timeline").replaceChildren(); };
 $("go").onclick = async () => {
   const text = $("text").value.trim();
   if (text.length < 30) { $("status").textContent = "Paste at least 30 characters of the message."; return; }
@@ -233,13 +268,23 @@ $("go").onclick = async () => {
   $("form").classList.add("busy");
   $("empty").hidden = false;
   $("result").hidden = true;
-  $("status").textContent = "Reading the message, searching the web and checking company records. This can take up to a minute.";
+  $("status").textContent = "";
+  $("timeline").replaceChildren();
   try {
-    const response = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(260000)});
+    const response = await fetch("/api/check/stream", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text}), signal: AbortSignal.timeout(300000)});
     if (response.status === 422) { $("status").textContent = "The message must be 30 to 5,000 characters."; return; }
     if (!response.ok) throw new Error();
-    show(await response.json());
-    $("status").textContent = "";
+    const reader = response.body.getReader(), decoder = new TextDecoder();
+    let buffer = "", finished = false;
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, {stream: true});
+      const parts = buffer.split("\n");
+      buffer = parts.pop();
+      for (const part of parts) { const event = JSON.parse(part); finished = finished || event.type === "done"; onEvent(event); }
+    }
+    if (!finished) throw new Error();
   } catch {
     $("status").textContent = "The check did not finish. Make sure the server is running, then select Check offer again.";
   } finally {
